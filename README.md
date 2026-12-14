@@ -1,25 +1,20 @@
-# Comfyui SceneDetect
+<h1 align="center"><img width="100%" src="docs-cn/art/header.svg" alt="SceneDetect · 检测镜头切换并提取各场景的代表帧"></h1>
+
+<p align="center"><a href="#catalog"><img src="docs-cn/art/catalog.svg" alt="节点索引" width="144"></a>　<a href="#install"><img src="docs-cn/art/setup.svg" alt="安装指南" width="144"></a>　<a href="https://github.com/allenflux/comfyui-workflow-checks/blob/main/workflows/087-detect-scenes.json"><img src="docs-cn/art/example.svg" alt="示例工作流" width="144"></a></p>
 
 用 PySceneDetect 从视频或图像批次中寻找镜头切换点。调节检测阈值和最短镜头长度，输出代表帧、场景总数及可供分段处理的 JSON。
 
-[节点索引](#catalog)　·　[示例工作流 ↗](https://github.com/allenflux/comfyui-workflow-checks/blob/main/workflows/087-detect-scenes.json)　·　[打包说明](PACKAGING.md)　·　[许可协议](LICENSE)　·　[原版说明](#original)
-
 ## 使用示例
 
-```mermaid
-flowchart LR
-    A["载入待拆分视频"] --> B["选择转场检测方式"] --> C["调整阈值与最短镜头长度"] --> D["导出代表帧和镜头列表"]
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style B fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style C fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style D fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![载入待拆分视频 → 选择转场检测方式 → 调整阈值与最短镜头长度 → 导出代表帧和镜头列表](docs-cn/art/workflow.svg)
+
+<a name="install"></a>
 
 ## 安装与定位
 
 接口参考版本 **1.3.4**　·　**2** 个节点　·　部署基线 **Linux x86_64 / Python 3.12 / ComfyUI 0.48.1**
 
-在已配置对应 Registry 的 ComfyUI 环境中，使用以下命令安装指定版本。`--no-deps` 会跳过依赖安装，运行时使用镜像和包内提供的依赖。
+配置好对应的 Registry 后，执行以下命令。`--no-deps` 会跳过依赖安装，运行时使用镜像和包内提供的依赖。
 
 ```bash
 comfy node install comfyui-scenedetect-offline@1.3.4 --mode local --no-deps --exit-on-fail
@@ -31,7 +26,7 @@ comfy node install comfyui-scenedetect-offline@1.3.4 --mode local --no-deps --ex
 
 ## 节点索引
 
-点击节点名查看接线图。蓝色表示必填项，橙色表示可选项，绿色表示输出。`COMBO` 表示下拉选择。端口较多时，图中每组展示前四项，完整顺序见图下方的表格。
+点击节点名查看接线图。实线表示必填输入或输出，虚线表示可选输入。`COMBO` 表示下拉选择。端口较多时，图中每组展示前四项，完整顺序见图下方的表格。
 
 | 节点接线图 | 工作流 class_type | 必填 / 可选 | 输出类型 |
 |:---|:---|---:|:---|
@@ -44,17 +39,7 @@ comfy node install comfyui-scenedetect-offline@1.3.4 --mode local --no-deps --ex
 
 工作流标识 `PySceneDetectToImages`　·　菜单 `Video/PySceneDetect`
 
-```mermaid
-flowchart LR
-    N["PySceneDetect  Scenes   Images (Legacy VHS)"]
-    A["image · IMAGE<br/>video_info · VHS_VIDEOINFO<br/>method · COMBO<br/>threshold · FLOAT<br/>另有 3 项"] -->|必填| N
-    B["representative · COMBO<br/>max_width · INT<br/>max_height · INT<br/>limit_scenes · INT<br/>另有 17 项"] -->|可选| N
-    N -->|输出| Z["images · IMAGE<br/>scenes_json · STRING<br/>scene_count · INT"]
-    style N fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style B fill:#fef3c7,stroke:#d97706,color:#78350f
-    style Z fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![PySceneDetect: Scenes → Images (Legacy VHS) · 接线图](docs-cn/art/node-001.svg)
 
 | 方向 | 端口或参数 | 数据类型 | 说明或取值 |
 |:---|:---|:---|:---|
@@ -96,17 +81,7 @@ flowchart LR
 
 工作流标识 `PySceneDetectVideo`　·　菜单 `Video/PySceneDetect`
 
-```mermaid
-flowchart LR
-    N["PySceneDetect  Video   Scenes"]
-    A["video · VIDEO<br/>method · COMBO<br/>threshold · FLOAT<br/>min_scene_len_sec · FLOAT<br/>另有 2 项"] -->|必填| N
-    B["representative · COMBO<br/>max_width · INT<br/>max_height · INT<br/>limit_scenes · INT<br/>另有 18 项"] -->|可选| N
-    N -->|输出| Z["images · IMAGE<br/>scenes_json · STRING<br/>scene_count · INT"]
-    style N fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style B fill:#fef3c7,stroke:#d97706,color:#78350f
-    style Z fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![PySceneDetect: Video → Scenes · 接线图](docs-cn/art/node-002.svg)
 
 | 方向 | 端口或参数 | 数据类型 | 说明或取值 |
 |:---|:---|:---|:---|
@@ -141,6 +116,10 @@ flowchart LR
 | 输出 1 | `images` | `IMAGE` | 图像批次 |
 | 输出 2 | `scenes_json` | `STRING` | 文本 |
 | 输出 3 | `scene_count` | `INT` | 整数 |
+
+## 参考资料
+
+[打包说明](PACKAGING.md)　 / 　[许可协议](LICENSE)　 / 　[原版说明](#original)
 
 <a name="original"></a>
 
