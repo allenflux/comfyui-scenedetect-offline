@@ -1,41 +1,94 @@
-<h1 align="center"><img width="100%" src="docs-cn/art/header.svg" alt="SceneDetect · 检测镜头切换并提取各场景的代表帧"></h1>
+# SceneDetect
 
-<p align="center"><a href="#catalog"><img src="docs-cn/art/catalog.svg" alt="节点索引" width="144"></a>　<a href="#install"><img src="docs-cn/art/setup.svg" alt="安装指南" width="144"></a>　<a href="https://github.com/allenflux/comfyui-workflow-checks/blob/main/workflows/087-detect-scenes.json"><img src="docs-cn/art/example.svg" alt="示例工作流" width="144"></a></p>
+简体中文 · [English](README.en.md)
 
-用 PySceneDetect 从视频或图像批次中寻找镜头切换点。调节检测阈值和最短镜头长度，输出代表帧、场景总数及可供分段处理的 JSON。
+## 简介
 
-## 使用示例
+用 PySceneDetect 从视频或图像批次中寻找镜头切换点。
 
-![载入待拆分视频 → 选择转场检测方式 → 调整阈值与最短镜头长度 → 导出代表帧和镜头列表](docs-cn/art/workflow.svg)
+**主要功能**
+
+- 支持视频文件和图像批次两种输入
+- 可按秒数或帧数指定最短镜头长度
+- 同时导出代表帧、镜头数量和场景 JSON
+
+<details>
+<summary>常用参数的可选值</summary>
+
+- [PySceneDetect: Video → Scenes](#node-2) · `method`  
+  `content` · `adaptive` · `threshold` · `hash` · `histogram`
+- [PySceneDetect: Video → Scenes](#node-2) · `threshold_method`  
+  `floor` · `ceiling`
+
+</details>
+
+<a name="catalog"></a>
+
+[查看全部 2 个节点及接线图](#ports)
+
+## 示例
+
+<details>
+<summary>检测转场并导出代表帧</summary>
+
+选择转场检测方式后，调整灵敏度和最短镜头长度，减少闪光或短暂运动带来的误判。导出每个镜头的代表帧与列表，方便逐段检查。
+
+相关节点　[PySceneDetect: Video → Scenes](#node-2)
+
+![检测转场并导出代表帧](docs-cn/art/workflow.svg)
+
+![PySceneDetect: Video → Scenes 接线图](docs-cn/art/node-002.svg)
+
+</details>
+
+<details>
+<summary>仅按亮度检测镜头切换</summary>
+
+对六帧纯色画面启用 `content` 模式和亮度检测，将阈值设为 `27`、最短镜头设为 `2` 帧。
+
+示例节点　[PySceneDetect: Scenes → Images (Legacy VHS)](#node-1)
+
+![仅按亮度检测镜头切换](docs-cn/art/node-001.svg)
+
+</details>
+
+<details>
+<summary>用 Video Helper Suite 预览分镜</summary>
+
+![用 Video Helper Suite 预览分镜](assets/2025-10-25-235141.png)
+
+</details>
+
+## ComfyUI 工作流
+
+[仅按亮度检测镜头切换 · API JSON](https://github.com/allenflux/comfyui-workflow-checks/blob/main/workflows/087-detect-scenes.json)
+
+预览图尺寸应为 `64 × 64` 像素。
+
+[提取每个镜头的首帧 · JSON](workflow/pyscene_workflow.json) · [用 Video Helper Suite 预览分镜 · JSON](workflow/pyscene_workflow_legacy_vhs.json)
 
 <a name="install"></a>
 
-## 安装与定位
+## 安装
 
-接口参考版本 **1.3.4**　·　**2** 个节点　·　部署基线 **Linux x86_64 / Python 3.12 / ComfyUI 0.48.1**
-
-配置好对应的 Registry 后，执行以下命令。`--no-deps` 会跳过依赖安装，运行时使用镜像和包内提供的依赖。
+先安装 [ComfyUI](https://github.com/Comfy-Org/ComfyUI) 和 `comfy-cli`，将 CLI 指向提供此版本的 Registry。
 
 ```bash
 comfy node install comfyui-scenedetect-offline@1.3.4 --mode local --no-deps --exit-on-fail
 ```
 
-重启 ComfyUI 后，在画布上双击并搜索 **PySceneDetect: Scenes → Images (Legacy VHS)**。导入 API 工作流时，用下表中的 `class_type` 核对节点标识。
+`--no-deps` 会跳过依赖安装，运行时使用镜像和包中已有的依赖。重启 ComfyUI 后，双击画布搜索 `PySceneDetect: Video → Scenes`。
 
-<a name="catalog"></a>
+参考环境为 Linux x86_64、Python 3.12 和 ComfyUI 0.48.1。
 
-## 节点索引
+<a name="ports"></a>
 
-点击节点名查看接线图。实线表示必填输入或输出，虚线表示可选输入。`COMBO` 表示下拉选择。端口较多时，图中每组展示前四项，完整顺序见图下方的表格。
-
-| 节点接线图 | 工作流 class_type | 必填 / 可选 | 输出类型 |
-|:---|:---|---:|:---|
-| [PySceneDetect: Scenes → Images (Legacy VHS)](#node-1) | `PySceneDetectToImages` | 7 / 21 | `IMAGE` · `STRING` · `INT` |
-| [PySceneDetect: Video → Scenes](#node-2) | `PySceneDetectVideo` | 6 / 22 | `IMAGE` · `STRING` · `INT` |
+## 参数与接线图
 
 <a name="node-1"></a>
 
-### PySceneDetect: Scenes → Images (Legacy VHS)
+<details>
+<summary>PySceneDetect: Scenes → Images (Legacy VHS)</summary>
 
 工作流标识 `PySceneDetectToImages`　·　菜单 `Video/PySceneDetect`
 
@@ -75,9 +128,12 @@ comfy node install comfyui-scenedetect-offline@1.3.4 --mode local --no-deps --ex
 | 输出 2 | `scenes_json` | `STRING` | 文本 |
 | 输出 3 | `scene_count` | `INT` | 整数 |
 
+</details>
+
 <a name="node-2"></a>
 
-### PySceneDetect: Video → Scenes
+<details>
+<summary>PySceneDetect: Video → Scenes</summary>
 
 工作流标识 `PySceneDetectVideo`　·　菜单 `Video/PySceneDetect`
 
@@ -117,13 +173,13 @@ comfy node install comfyui-scenedetect-offline@1.3.4 --mode local --no-deps --ex
 | 输出 2 | `scenes_json` | `STRING` | 文本 |
 | 输出 3 | `scene_count` | `INT` | 整数 |
 
-## 参考资料
+</details>
 
-[打包说明](PACKAGING.md)　 / 　[许可协议](LICENSE)　 / 　[原版说明](#original)
+---
+
+[打包说明](PACKAGING.md) · [许可协议](LICENSE)
 
 <a name="original"></a>
-
-## 原版说明
 
 <details>
 <summary>展开查看原有文档、来源与版本说明</summary>
